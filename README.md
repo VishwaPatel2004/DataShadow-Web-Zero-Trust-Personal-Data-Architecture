@@ -1,6 +1,6 @@
 # DataShadow Web — Zero-Trust Personal Data Architecture
 
-![DataShadow Web — Zero-Trust Personal Data Architecture Hero](./public/images/hero-zero-trust.jpg)
+![DataShadow Web — Zero-Trust Personal Data Architecture Hero]("C:\Users\vishw\Downloads\DataShadow Web\DataShadow-Web-Zero-Trust-Personal-Data-Architecture\hero-zero-trust.jpg")
 
 > **SNH'26 Web Development Track — Flagship Entry**  
 > A production-grade, browser-first **Smart FinHealth & Benefit Eligibility Advisor** proving that web applications can deliver rich, personalized financial and healthcare intelligence while keeping **100% of raw personal, financial, and clinical PII sealed inside the user's browser**.

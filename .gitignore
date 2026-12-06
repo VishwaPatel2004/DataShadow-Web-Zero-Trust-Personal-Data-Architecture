@@ -1,0 +1,9 @@
+node_modules/
+.next/
+out/
+.tools/
+_legacy_prototype/
+.vercel/
+*.tsbuildinfo
+next-env.d.ts
+.env*.local

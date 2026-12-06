@@ -1,12 +1,26 @@
 # DataShadow Web — Zero-Trust Personal Data Architecture
 
-![DataShadow Web — Zero-Trust Personal Data Architecture Hero]
-("C:\Users\vishw\Downloads\DataShadow Web\DataShadow-Web-Zero-Trust-Personal-Data-Architecture\architecture-flow.png")
+![DataShadow Web — Zero-Trust Personal Data Architecture Hero](./public/images/hero-zero-trust.jpg)
 
-> [!IMPORTANT]
 > **SNH'26 Web Development Track — Flagship Entry**  
-> **Live Cloud Deployment (Render):** https://datashadow-web-zero-trust-personal-data.onrender.com/  
-> **Workspace README:** [README.md](file:///c:/Users/vishw/Downloads/Hackthon/README.md) • **PowerPoint Deck:** [DataShadow_Web_SNH26_Presentation.pptx](file:///c:/Users/vishw/Downloads/Hackthon/DataShadow_Web_SNH26_Presentation.pptx) • **Submission Doc:** [SUBMISSION.md](file:///c:/Users/vishw/Downloads/Hackthon/SUBMISSION.md)
+> A production-grade, browser-first **Smart FinHealth & Benefit Eligibility Advisor** proving that web applications can deliver rich, personalized financial and healthcare intelligence while keeping **100% of raw personal, financial, and clinical PII sealed inside the user's browser**.
+
+- **Live Cloud Deployment (Render):** [https://datashadow-web-zero-trust-personal-data.onrender.com/](https://datashadow-web-zero-trust-personal-data.onrender.com/)
+- **Presentation Deck (`.pptx`):** [`DataShadow_Web_SNH26_Presentation.pptx`](./DataShadow_Web_SNH26_Presentation.pptx)
+- **Official Submission & Demo Script:** [`SUBMISSION.md`](./SUBMISSION.md)
+- **Engineering & Security Invariants:** [`.agent/rules/architecture-rules.md`](./.agent/rules/architecture-rules.md)
+
+---
+
+## Table of Contents
+1. [Problem Statement & Zero-Trust Vision](#1-problem-statement--zero-trust-vision)
+2. [60-Second Interactive Judge Walkthrough](#2-60-second-interactive-judge-walkthrough)
+3. [End-to-End System Architecture & Project Structure](#3-end-to-end-system-architecture--project-structure)
+4. [All 6 Core Capabilities & Visual Proof](#4-all-6-core-capabilities--visual-proof)
+5. [Zero-Trust API Reference](#5-zero-trust-api-reference)
+6. [Tech Stack](#6-tech-stack)
+7. [Local Setup, Testing & Cloud Deployment](#7-local-setup-testing--cloud-deployment)
+8. [SNH'26 Third-Party & AI Tools Disclosure](#8-snh26-third-party--ai-tools-disclosure)
 
 ---
 
@@ -24,7 +38,7 @@
 
 ## 2. 60-Second Interactive Judge Walkthrough
 
-Open https://datashadow-web-zero-trust-personal-data.onrender.com/ and click through the **Judge Demo Guide** banner at the top of the workspace:
+Open **[https://datashadow-web-zero-trust-personal-data.onrender.com/](https://datashadow-web-zero-trust-personal-data.onrender.com/)** and click through the **Judge Demo Guide** banner at the top of the workspace:
 
 1. **Step 1 — Load Sensitive Persona:** Loads *Eleanor Vance-Kowalski (Medical Expense Case)* and spotlights `STRICT_LOCAL` lock badges on Name, SSN, Email, Phone, Street/GPS Address, and Clinical Notes in Column 1.
 2. **Step 2 — Inspect Edge Minimization:** Spotlights the dedicated Web Worker (`0.6 ms`) compressing `4,861 B` of raw vault data down to `463 B` (**`90.48% Minimized`**) with a salted `SHA-256` cohort commitment (`ds_...`).
@@ -35,7 +49,7 @@ Open https://datashadow-web-zero-trust-personal-data.onrender.com/ and click thr
 
 ## 3. End-to-End System Architecture & Project Structure
 
-![DataShadow Web End-to-End Zero-Trust Data Flow](C:/Users/vishw/.gemini/antigravity/brain/31dc227b-4e4e-4e50-9560-a60afd6bf572/architecture-flow.png)
+![DataShadow Web End-to-End Zero-Trust Data Flow](./public/images/architecture-flow.png)
 
 ```mermaid
 flowchart TD
@@ -46,7 +60,7 @@ flowchart TD
         Vault --> Worker["3. Dedicated Web Worker (Z-Scores, Brackets, SHA-256, Boolean Proofs)"]
         Worker --> Router
         Router -->|"OFFLINE / Slow 2G (LOCAL_ONLY)"| IDBCache["IndexedDB Cached Rules & Sync Queue"]
-        IDBCache --> Reconstructor["5. Client Reconstructor (Exact Dollar Action Plan)"]
+        IDBCache --> Reconstructor["5. Client Reconstructor (Exact $ Action Plan)"]
         Router -->|"ONLINE (HYBRID_MINIMIZED)"| Egress["Client Egress Firewall (assertClientEgressSafe)"]
     end
 
@@ -58,50 +72,112 @@ flowchart TD
         Eval -->|"Abstract Percentiles + Policy IDs"| Reconstructor
     end
 
-    Vault -->|"Local Name, Exact Dollars, Clinical Context"| Reconstructor
+    Vault -->|"Local Name, Exact $, Clinical Context"| Reconstructor
     Reconstructor --> UI["6. DataShadow X-Ray 3-Column Dashboard"]
     Ledger -.->|"Simulate Server Breach"| UI
 ```
 
-### Key Project Modules
-- [architecture-rules.md](file:///c:/Users/vishw/Downloads/Hackthon/.agent/rules/architecture-rules.md) — Strict TypeScript & Zero-PII egress/ingress invariants
-- [classifier.ts](file:///c:/Users/vishw/Downloads/Hackthon/src/lib/privacy/classifier.ts) — Schema metadata + runtime regex/heuristic PII classifier
-- [router.ts](file:///c:/Users/vishw/Downloads/Hackthon/src/lib/privacy/router.ts) — Context-aware router (`HYBRID_MINIMIZED`, `LOCAL_ONLY`, `REMOTE_FALLBACK`)
-- [compute.worker.ts](file:///c:/Users/vishw/Downloads/Hackthon/src/workers/compute.worker.ts) & [transformer.ts](file:///c:/Users/vishw/Downloads/Hackthon/src/lib/privacy/transformer.ts) — Isolated Web Worker transformation, byte accounting & pre-`fetch()` firewall
-- [serverGuard.ts](file:///c:/Users/vishw/Downloads/Hackthon/src/lib/privacy/serverGuard.ts), [route.ts](file:///c:/Users/vishw/Downloads/Hackthon/src/app/api/evaluate/route.ts) & [route.ts](file:///c:/Users/vishw/Downloads/Hackthon/src/app/api/aggregate/route.ts) — Zero-Trust `HTTP 400` API guardrails & breach-proof cohort ledger
-- [reconstructor.ts](file:///c:/Users/vishw/Downloads/Hackthon/src/lib/privacy/reconstructor.ts) — Browser-local synthesis of abstract server policy results + vault metrics
-- [offlineQueue.ts](file:///c:/Users/vishw/Downloads/Hackthon/src/lib/storage/offlineQueue.ts) — `IndexedDB` (`idb`) vault, cached ruleset & deduplicated offline sync queue
-- [XRayInspector.tsx](file:///c:/Users/vishw/Downloads/Hackthon/src/components/XRayInspector.tsx) & [DemoWalkthroughBar.tsx](file:///c:/Users/vishw/Downloads/Hackthon/src/components/DemoWalkthroughBar.tsx) — 3-column transparency dashboard & 1-click Judge Guide
+### Repository Structure
+```text
+Hackthon/
+├── .agent/rules/
+│   └── architecture-rules.md            # Strict TypeScript & Zero-PII egress/ingress invariants
+├── public/images/                       # Project images (rendered on GitHub & served statically by Next.js)
+│   ├── hero-zero-trust.jpg
+│   ├── architecture-flow.png
+│   ├── minimization-chart.png
+│   ├── live-xray-dashboard.png
+│   ├── breach-immunity.jpg
+│   └── live-breach-and-report.png
+├── src/
+│   ├── lib/
+│   │   ├── privacy/
+│   │   │   ├── types.ts                 # Nominal RawPersonalProfile vs MinimizedFeatureVector contracts
+│   │   │   ├── presets.ts               # 3 realistic personas + national FinHealth policy ruleset
+│   │   │   ├── classifier.ts            # [Req 1] Schema metadata + regex/heuristic PII classifier
+│   │   │   ├── router.ts                # [Req 2] Automatic Execution Router (LOCAL_ONLY | HYBRID_MINIMIZED | REMOTE_FALLBACK)
+│   │   │   ├── transformer.ts           # [Req 3] Z-scores, brackets, SHA-256, byte math & client egress firewall
+│   │   │   ├── reconstructor.ts         # [Req 4] Local vault + abstract policy report synthesizer
+│   │   │   ├── serverGuard.ts           # [Req 4] Recursive HTTP 400 PII firewall & cold-start cohort ledger
+│   │   │   └── __tests__/
+│   │   │       └── privacy.test.ts      # 9 automated Vitest security, minimization & offline tests
+│   │   └── storage/
+│   │       └── offlineQueue.ts          # [Req 5] IndexedDB (idb) vault, benchmark cache & deduplicated sync queue
+│   ├── workers/
+│   │   └── compute.worker.ts            # [Req 3] Isolated Web Worker for off-main-thread transformation
+│   ├── app/
+│   │   ├── api/evaluate/route.ts        # Zero-Trust evaluation endpoint (HTTP 400 on raw PII)
+│   │   ├── api/aggregate/route.ts       # Cohort aggregation & Server Breach Simulation dump endpoint
+│   │   ├── layout.tsx & globals.css     # App shell & dark cyber telemetry styling
+│   │   └── page.tsx                     # Reactive pipeline orchestration & Web Worker lifecycle hook
+│   └── components/
+│       ├── DemoWalkthroughBar.tsx       # 1-Click 4-step Judge Demo Guide
+│       ├── ConnectivityBar.tsx          # Online / Slow 2G / Offline simulator + IDB Queue sync pill
+│       ├── PersonaInputPanel.tsx        # Freelancer, Salaried & Medical Case presets + live editor
+│       ├── XRayInspector.tsx            # [Req 6] 3-Column Live X-Ray Inspector + Breach & Attack simulators
+│       └── FinHealthReportCard.tsx      # Locally reconstructed personalized subsidy & action plan UI
+├── DataShadow_Web_SNH26_Presentation.pptx
+├── SUBMISSION.md
+├── package.json
+├── tsconfig.json
+└── vitest.config.ts
+```
 
 ---
 
 ## 4. All 6 Core Capabilities & Visual Proof
 
-### 4.1 Dedicated Web Worker & 90.48% Byte Minimization
+### 4.1 Sensitive-Data Classification Engine ([`src/lib/privacy/classifier.ts`](./src/lib/privacy/classifier.ts))
+Combines **schema metadata lookup** with **runtime regex and value heuristics** (catching SSNs, emails, phone numbers, street/GPS coordinates, ICD-10/Rx medication notes, and 5-digit ZIPs even if placed inside arbitrary unknown keys):
+- **`STRICT_LOCAL` (Rose Lock):** `fullName`, `nationalId`, `email`, `phone`, `exactAddress`, `medicalNotes` — *100% stripped; never leaves browser memory/IndexedDB.*
+- **`DERIVABLE` (Amber Transform):** `annualIncome`, `monthlyDebt`, `liquidSavings`, `creditScore`, `age`, `bmi`, `systolicBp`, `diastolicBp`, `monthlyMedicalSpend`, `zipCode` — *transformed into coarse non-reversible primitives inside the Web Worker.*
+- **`PUBLIC` (Emerald Globe):** `employmentType`, `householdSizeBracket`, `requestedProgramCategory` — *validated against strict categorical enums.*
 
-![Payload Byte Minimization Across Workflows](C:/Users/vishw/.gemini/antigravity/brain/31dc227b-4e4e-4e50-9560-a60afd6bf572/minimization-chart.png)
+### 4.2 Computation Classifier & Execution Router ([`src/lib/privacy/router.ts`](./src/lib/privacy/router.ts))
+Evaluates **(a)** composite sensitivity score (`0–100`), **(b)** requirement for global cohort benchmarks, and **(c)** live network state (`ONLINE`, `DEGRADED` / Slow 2G, `OFFLINE`):
+- **`HYBRID_MINIMIZED`:** High sensitivity (`89/100`) + Global benchmarks needed + `ONLINE` → strips PII in Web Worker and transmits only the `463 B` derived vector.
+- **`LOCAL_ONLY`:** Pure local ratio check **OR** automatic fallback whenever network is `Restricted / Slow 2G` (`DEGRADED`) or `OFFLINE` → evaluates locally via IndexedDB cached rules (`0 B` transmitted).
+- **`REMOTE_FALLBACK`:** Public catalog lookup (`0` sensitive fields) when `ONLINE`.
+
+### 4.3 Dedicated Web Worker & 90.48% Byte Minimization ([`compute.worker.ts`](./src/workers/compute.worker.ts) & [`transformer.ts`](./src/lib/privacy/transformer.ts))
+
+![Payload Byte Minimization Across Workflows](./public/images/minimization-chart.png)
 
 Inside an isolated Web Worker thread (`0.6 ms` execution), raw personal metrics are converted into non-reversible mathematical representations:
-- **Salted Cryptographic Cohort Commitment:** `SHA-256(salt :: digits(nationalId) :: lower(email))` → `ds_a5bbeba7844308a454867379`.
-- **Coarse Brackets & Z-Scores:** \$46,200 income → `bracket_2` + `incomeZScore: -0.74`; \$780/mo medical spend → `medicalBurdenZScore: 1.71`; `60647` ZIP → `606xx`.
+- **Salted Cryptographic Cohort Commitment:** `SHA-256(salt :: digits(nationalId) :: lower(email))` → `ds_a5bbeba7844308a454867379` (enables anonymous server deduplication without identity exposure).
+- **Coarse Brackets & Z-Scores:** `$46,200` income → `bracket_2` + `incomeZScore: -0.74`; `$780/mo` medical spend → `medicalBurdenZScore: 1.71`; `60647` ZIP → `606xx`.
 - **Boolean Threshold Proofs:** `debtToIncomeSafe: false`, `severeDebtStressFlag: true`, `emergencyRunwayAdequate: false`, `highMedicalBurdenFlag: true`, `cardiometabolicRiskElevated: true`.
 
-### 4.2 Live 3-Column "DataShadow X-Ray" Transparency Dashboard
+### 4.4 Live 3-Column "DataShadow X-Ray" Transparency Dashboard ([`XRayInspector.tsx`](./src/components/XRayInspector.tsx))
 
-![Live DataShadow X-Ray 3-Column Inspector on Render](C:/Users/vishw/.gemini/antigravity/brain/31dc227b-4e4e-4e50-9560-a60afd6bf572/live-xray-dashboard.png)
+![Live DataShadow X-Ray 3-Column Inspector on Render](./public/images/live-xray-dashboard.png)
 
-### 4.3 Dual Zero-Trust Firewalls, Breach Immunity & Client Reconstruction
+*Live capture from `https://datashadow-web-zero-trust-personal-data.onrender.com/` showing Column 1 (`4,861 B` Raw Browser Vault with `STRICT_LOCAL` locks), Column 2 (`HYBRID_MINIMIZED` router & `90.48%` byte reduction), and Column 3 (`463 B` outbound HTTPS JSON).*
 
-![Breach Immunity by Design](C:/Users/vishw/.gemini/antigravity/brain/31dc227b-4e4e-4e50-9560-a60afd6bf572/breach_immunity_visual_1796539844005.jpg)
+### 4.5 Dual Zero-Trust Firewalls, Breach Immunity & Client Reconstruction
 
-Even a complete server database dump exposes **zero names, SSNs, emails, salaries, or clinical notes**, while the browser locally re-combines abstract server policy matches (`P5`, `POL-MED-CAP-01`) with vault data to render Eleanor's exact **\$6,225/yr** relief plan:
+![Breach Immunity by Design](./public/images/breach-immunity.jpg)
 
-![Live Server Breach Exfiltration Dump & Reconstructed FinHealth Report](C:/Users/vishw/.gemini/antigravity/brain/31dc227b-4e4e-4e50-9560-a60afd6bf572/live-breach-and-report.png)
+DataShadow Web enforces **four independent layers of PII defense**:
+1. **Compile-Time Nominal Types ([`types.ts`](./src/lib/privacy/types.ts)):** `RawPersonalProfile` (`__boundary: 'RAW_LOCAL_VAULT'`) and `MinimizedFeatureVector` (`__boundary: 'MINIMIZED_DERIVED_VECTOR'`) cannot be mixed under `tsc --noEmit` (`strict: true`).
+2. **Client Egress Gate ([`transformer.ts`](./src/lib/privacy/transformer.ts)):** `assertClientEgressSafe()` inspects every outbound payload *before* `fetch()` and throws `ClientEgressSecurityError` if any prohibited key or PII regex is present.
+3. **Zero-Trust Server Firewall ([`serverGuard.ts`](./src/lib/privacy/serverGuard.ts)):** `/api/evaluate` and `/api/aggregate` recursively scan untrusted JSON for raw keys, SSN/email/phone/GPS/clinical patterns, and unnormalized magnitudes (`|x| > 10`), returning **`HTTP 400 ZERO_TRUST_PII_DETECTED`**.
+4. **Breach-Proof Ledger & Local Reconstruction ([`reconstructor.ts`](./src/lib/privacy/reconstructor.ts)):** Even a complete server database dump exposes **zero names, SSNs, emails, salaries, or clinical notes**, while the browser locally re-combines abstract server policy matches (`P5`, `POL-MED-CAP-01`) with vault data to render Eleanor's exact **`$6,225/yr`** relief plan:
+
+![Live Server Breach Exfiltration Dump & Reconstructed FinHealth Report](./public/images/live-breach-and-report.png)
+
+### 4.6 Restricted Connectivity & Offline Resilience ([`offlineQueue.ts`](./src/lib/storage/offlineQueue.ts))
+- Built-in **Connectivity Simulator** (`Online`, `Restricted / Slow 2G`, `Offline`).
+- Automatically persists the active vault profile, caches global FinHealth benchmark rulesets in **IndexedDB** (`idb`), deduplicates queued minimized vectors by `anonCohortHash` while offline, and auto-flushes queued vectors to `/api/aggregate` when connectivity returns to `Online`.
 
 ---
 
-## 5. Zero-Trust API Contract (`POST /api/evaluate`)
+## 5. Zero-Trust API Reference
 
+### `POST /api/evaluate`
+Evaluates a single `MinimizedFeatureVector` against national FinHealth percentiles and subsidy policies.
+
+**Valid Minimized Request (`463 B`):**
 ```json
 {
   "schemaVersion": "1.0",
@@ -123,20 +199,76 @@ Even a complete server database dump exposes **zero names, SSNs, emails, salarie
 }
 ```
 
-> [!WARNING]
-> Any raw PII key (`ssn`, `nationalId`, `email`, `annualIncome`), pattern match, or unnormalized number (`|x| > 10`) is rejected immediately with **`HTTP 400 ZERO_TRUST_PII_DETECTED`**.
+**Rogue Raw-PII Request → `HTTP 400 Bad Request`:**
+```json
+{
+  "ok": false,
+  "error": "ZERO_TRUST_PII_DETECTED",
+  "message": "Security Violation: Zero-Trust Server rejected payload containing raw PII or unminimized sensitive fields.",
+  "violations": [
+    {
+      "path": "nationalId",
+      "reason": "Zero-Trust Firewall rejected raw sensitive key \"nationalId\".",
+      "ruleType": "PROHIBITED_KEY"
+    }
+  ]
+}
+```
+
+### `GET /api/aggregate` & `POST /api/aggregate`
+- **`POST`:** Accepts batch `{ "vectors": [...] }` from the IndexedDB offline sync queue (enforcing the exact same `HTTP 400 ZERO_TRUST_PII_DETECTED` check on every item).
+- **`GET`:** Returns cohort aggregate statistics and the live server ledger snapshot (`breachSimulationProof` confirming `0` raw PII fields stored; pre-seeded on cold start with 3 anonymized cohort records for stateless serverless deployments).
 
 ---
 
-## 6. Setup, Automated Tests & Disclosures
+## 6. Tech Stack
 
+- **Frontend & App Shell:** Next.js 15 (App Router), React 19, TypeScript 5.8 (`strict: true`), Tailwind CSS, Lucide Icons
+- **Isolated Edge Compute:** Native Web Workers API (`compute.worker.ts`) + Web Crypto API (`crypto.subtle.digest('SHA-256', ...)`)
+- **Offline-First Local Persistence:** IndexedDB via `idb` v8 (with deterministic in-memory fallback for headless SSR/test runtimes)
+- **Zero-Trust Backend:** Next.js Route Handlers (`/api/evaluate`, `/api/aggregate`) deployed on **Render**
+- **Automated Verification:** Vitest + `fake-indexeddb`
+
+---
+
+## 7. Local Setup, Testing & Cloud Deployment
+
+### Prerequisites
+- **Node.js** `>= 20.x` and **npm** `>= 10.x`
+
+### Install & Run Locally
 ```bash
 npm install
-npm run dev           # Launch http://localhost:3000 (or .\start-dev.cmd on Windows)
+npm run dev
+# Or on Windows using the bundled portable runtime:
+.\start-dev.cmd
+```
+Open `http://localhost:3000` in your browser.
+
+### Run Typecheck, Security Test Suite & Production Build
+```bash
 npm run typecheck     # tsc --noEmit -> 0 errors (strict: true)
 npx vitest run        # 9/9 automated privacy, offline & HTTP 400 security tests
 npm run build         # Production Next.js App Router + Web Worker bundle
 ```
 
-- **Open-Source Stack:** Next.js 15, React 19, TypeScript 5.8, Tailwind CSS, Lucide Icons, `idb`, Web Workers + Web Crypto API, Vitest, `fake-indexeddb`.
-- **AI-Assisted Workflow Disclosure (SNH'26):** Built with assistance from Google DeepMind Antigravity under developer direction and verified locally via `tsc --noEmit`, `vitest run`, `next build`, and live Render testing.
+### Automated Test Coverage ([`src/lib/privacy/__tests__/privacy.test.ts`](./src/lib/privacy/__tests__/privacy.test.ts))
+1. Schema classification across `STRICT_LOCAL`, `DERIVABLE`, and `PUBLIC` fields.
+2. Heuristic/regex detection of rogue SSNs, emails, GPS addresses, clinical notes, and 5-digit ZIPs inside arbitrary keys.
+3. `100%` raw PII removal + **`90%+` UTF-8 byte minimization** verification.
+4. Pre-`fetch()` `ClientEgressSecurityError` blocking on rogue PII payloads.
+5. Router transitions across `HYBRID_MINIMIZED`, `LOCAL_ONLY` (`DEGRADED` / `OFFLINE`), and `REMOTE_FALLBACK`.
+6. IndexedDB vault persistence, benchmark caching, queue deduplication, and offline report reconstruction.
+7. `HTTP 400 ZERO_TRUST_PII_DETECTED` server rejection on injected SSNs, emails, and unbucketed salary magnitudes.
+8. Valid `HTTP 200` policy evaluation + `0`-PII Server Breach Exfiltration verification.
+9. Stateless cold-start cohort seed validation (`COLD_START_COHORT_SEEDS`).
+
+---
+
+## 8. SNH'26 Third-Party & AI Tools Disclosure
+
+In compliance with **SNH'26 Official Hackathon Rules**, all external libraries, web standards, and AI engineering tools are disclosed below:
+
+- **Open-Source Packages:** `next` (`MIT`), `react` / `react-dom` (`MIT`), `tailwindcss` (`MIT`), `lucide-react` (`ISC`), `idb` (`ISC`), `typescript` (`Apache-2.0`), `vitest` & `fake-indexeddb` (`MIT`).
+- **Browser Standards:** Web Workers API, Web Crypto API (`SHA-256`), and IndexedDB (zero external SaaS APIs or third-party data processors).
+- **AI-Assisted Development Disclosure:** Google DeepMind Antigravity assisted under developer architectural direction with scaffolding strict TypeScript contracts, modular privacy engines (`src/lib/privacy/`), Tailwind X-Ray inspector components, presentation visuals, and Vitest test assertions. All security boundaries, minimization math, and build outputs were verified via `npm run typecheck`, `npx vitest run`, `npm run build`, and live deployment testing on Render.

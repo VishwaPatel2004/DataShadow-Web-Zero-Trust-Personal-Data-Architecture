@@ -6,7 +6,8 @@
 > A production-grade, browser-first **Smart FinHealth & Benefit Eligibility Advisor** proving that web applications can deliver rich, personalized financial and healthcare intelligence while keeping **100% of raw personal, financial, and clinical PII sealed inside the user's browser**.
 
 - **Live Cloud Deployment (Render):** [https://datashadow-web-zero-trust-personal-data.onrender.com/](https://datashadow-web-zero-trust-personal-data.onrender.com/)
-- **Presentation Deck (`.pptx`):** [`DataShadow_Web_SNH26_Presentation.pptx`](./DataShadow_Web_SNH26_Presentation.pptx)
+- **Presentation Deck (View Inline on GitHub — `.pdf`):** [`DataShadow_Web_SNH26_Presentation.pdf`](./DataShadow_Web_SNH26_Presentation.pdf)
+- **Presentation Deck (`.pptx` — Live Web Viewer / Download):** [View `.pptx` Online](https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fraw.githubusercontent.com%2FVishwaPatel2004%2FDataShadow-Web-Zero-Trust-Personal-Data-Architecture%2Fmain%2FDataShadow_Web_SNH26_Presentation.pptx) · [Download `.pptx`](./DataShadow_Web_SNH26_Presentation.pptx)
 - **Official Submission & Demo Script:** [`SUBMISSION.md`](./SUBMISSION.md)
 - **Engineering & Security Invariants:** [`.agent/rules/architecture-rules.md`](./.agent/rules/architecture-rules.md)
 
@@ -116,7 +117,8 @@ Hackthon/
 │       ├── PersonaInputPanel.tsx        # Freelancer, Salaried & Medical Case presets + live editor
 │       ├── XRayInspector.tsx            # [Req 6] 3-Column Live X-Ray Inspector + Breach & Attack simulators
 │       └── FinHealthReportCard.tsx      # Locally reconstructed personalized subsidy & action plan UI
-├── DataShadow_Web_SNH26_Presentation.pptx
+├── DataShadow_Web_SNH26_Presentation.pdf   # Inline GitHub-renderable slide deck
+├── DataShadow_Web_SNH26_Presentation.pptx  # PowerPoint presentation deck
 ├── SUBMISSION.md
 ├── package.json
 ├── tsconfig.json

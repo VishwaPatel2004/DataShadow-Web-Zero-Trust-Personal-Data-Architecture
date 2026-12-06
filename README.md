@@ -1,6 +1,6 @@
 # DataShadow Web — Zero-Trust Personal Data Architecture
 
-![DataShadow Web — Zero-Trust Personal Data Architecture Hero](C:/Users/vishw/.gemini/antigravity/brain/31dc227b-4e4e-4e50-9560-a60afd6bf572/zero_trust_hero_1796539833823.jpg)
+![DataShadow Web — Zero-Trust Personal Data Architecture Hero]("C:\Users\vishw\Downloads\DataShadow Web\DataShadow-Web-Zero-Trust-Personal-Data-Architecture\architecture-flow.png")
 
 > [!IMPORTANT]
 > **SNH'26 Web Development Track — Flagship Entry**  
